@@ -3,13 +3,24 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   ArrowRight,
+  Brain,
+  Calculator,
   Check,
+  CheckCircle,
   Divide,
+  Edit,
+  Flag,
   FlaskConical,
+  Grid3x3,
+  HelpCircle,
+  Info,
+  Lightbulb,
+  LineChart,
   Loader2,
   Minus,
-  Play,
+  PlayCircle,
   RotateCcw,
+  Shapes,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -88,6 +99,48 @@ const STATUS_LABELS: Record<RuleStatus, string> = {
   not_applicable: "Not applicable",
 };
 
+/* ---------------------------------------------------------------------------
+ * Shared recipes from the Lucky? design spec.
+ * ------------------------------------------------------------------------- */
+
+const CARD_PRIMARY =
+  "rounded-lg bg-light-surface-container-lowest border-2 border-light-primary shadow-[0_6px_0_0_#0F1E36]";
+const CARD_SOFT =
+  "rounded-lg bg-light-surface-container-lowest border-2 border-light-outline-variant shadow-[0_2px_0_0_rgba(15,30,54,0.08)]";
+const BTN_PRIMARY =
+  "inline-flex items-center justify-center gap-gutter-sm rounded border-2 border-light-primary bg-light-primary px-gutter-lg py-3 font-label text-label-lg text-light-on-primary shadow-[0_3px_0_0_rgba(15,30,54,0.25)] transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary disabled:cursor-not-allowed disabled:opacity-40";
+const BTN_SECONDARY =
+  "inline-flex items-center justify-center gap-gutter-sm rounded border-2 border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2.5 font-label text-label-md text-light-on-surface shadow-[0_2px_0_0_rgba(15,30,54,0.08)] transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary";
+const FIELD =
+  "w-full rounded border-2 border-light-outline-variant bg-light-surface-container-low px-gutter-md py-3 text-light-on-surface placeholder:text-light-on-surface-variant focus:border-topic-fractions focus:bg-light-surface-container-lowest focus:ring-0";
+
+const TOPIC_STYLE: Record<
+  TopicId,
+  { tint: string; border: string; solid: string; text: string; shadow: string }
+> = {
+  fractions: {
+    tint: "bg-topic-fractions-tint text-on-topic-fractions-tint",
+    border: "border-topic-fractions",
+    solid: "bg-topic-fractions text-on-topic-fractions",
+    text: "text-topic-fractions",
+    shadow: "shadow-[0_5px_0_0_#1D4ED8]",
+  },
+  negative: {
+    tint: "bg-topic-negatives-tint text-on-topic-negatives-tint",
+    border: "border-topic-negatives",
+    solid: "bg-topic-negatives text-on-topic-negatives",
+    text: "text-topic-negatives",
+    shadow: "shadow-[0_5px_0_0_#C2410C]",
+  },
+  decimals: {
+    tint: "bg-topic-decimals-tint text-on-topic-decimals-tint",
+    border: "border-topic-decimals",
+    solid: "bg-topic-decimals text-on-topic-decimals",
+    text: "text-topic-decimals",
+    shadow: "shadow-[0_5px_0_0_#0F766E]",
+  },
+};
+
 type Step = "home" | "solve" | "match" | "confirm" | "test" | "map" | "fix" | "transfer";
 
 type Verdict = "correct" | "incorrect" | "unclear";
@@ -123,136 +176,17 @@ function StatusIcon({ status, className = "h-4 w-4" }: { status: RuleStatus; cla
 function ProblemVisual({ problem }: { problem: Problem }) {
   if (problem.topic === "decimals") {
     return (
-      <p className="break-words py-2 text-center font-mono text-2xl font-medium tracking-tight sm:text-3xl">
+      <span className="font-mono text-mono-lg-mobile tabular-nums text-light-on-surface sm:text-mono-lg">
         {formatProblem(problem)}
-      </p>
+      </span>
     );
   }
-  const value = problem.topic === "fractions" ? `${problem.numerator}/${problem.denominator}` : `${problem.a} − (${problem.b})`;
+  const value =
+    problem.topic === "fractions" ? `${problem.numerator}/${problem.denominator}` : `${problem.a} − (${problem.b})`;
   return (
-    <p className="break-words py-2 text-center font-mono text-3xl font-medium tracking-tight sm:text-4xl">
+    <span className="font-mono text-mono-lg-mobile tabular-nums text-light-on-surface sm:text-mono-lg">
       {value}
-    </p>
-  );
-}
-
-function BreakMapGrid({
-  entries,
-  selectedId,
-  onSelect,
-}: {
-  entries: ReturnType<typeof breakMap>;
-  selectedId: string;
-  onSelect: (id: string) => void;
-}) {
-  const cellStyles: Record<RuleStatus, string> = {
-    works: "border-success/25 bg-success-soft text-success hover:border-success",
-    fails: "border-failure/25 bg-failure-soft text-failure hover:border-failure",
-    not_applicable: "border-border bg-muted text-muted-foreground hover:border-muted-foreground",
-  };
-  return (
-    <div className="mx-auto grid w-full max-w-md grid-cols-10 gap-1.5" aria-label="100 fixed problems">
-      {entries.map((entry) => {
-        const selected = selectedId === entry.id;
-        return (
-          <button
-            key={entry.id}
-            type="button"
-            aria-pressed={selected}
-            aria-label={`${entry.id}: ${formatProblem(entry.problem)} — ${STATUS_LABELS[entry.status]}`}
-            onClick={() => onSelect(entry.id)}
-            className={`flex aspect-square items-center justify-center rounded-md border transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring ${cellStyles[entry.status]} ${
-              selected ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""
-            }`}
-          >
-            <StatusIcon status={entry.status} className="h-3 w-3" />
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function MapPanel({ ruleId }: { ruleId: RuleId }) {
-  const [entries] = useState(() => breakMap(ruleId));
-  const [selectedId, setSelectedId] = useState(entries[0]?.id ?? "");
-
-  const counts = {
-    works: entries.filter((entry) => entry.status === "works").length,
-    fails: entries.filter((entry) => entry.status === "fails").length,
-    not_applicable: entries.filter((entry) => entry.status === "not_applicable").length,
-  };
-  const selected = entries.find((entry) => entry.id === selectedId) ?? entries[0];
-
-  return (
-    <div>
-      <div className="grid grid-cols-3 gap-2">
-        {(
-          [
-            ["works", counts.works],
-            ["fails", counts.fails],
-            ["not_applicable", counts.not_applicable],
-          ] as const
-        ).map(([status, count]) => (
-          <div
-            key={status}
-            className={`rounded-2xl border px-3 py-3 text-left ${
-              status === "works"
-                ? "border-success/30 bg-success-soft text-success"
-                : status === "fails"
-                  ? "border-failure/30 bg-failure-soft text-failure"
-                  : "border-border bg-muted text-muted-foreground"
-            }`}
-          >
-            <span className="block font-mono text-2xl font-medium">{count}</span>
-            <span className="mt-1 block text-xs font-bold">{STATUS_LABELS[status]}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-4">
-        <BreakMapGrid entries={entries} selectedId={selectedId} onSelect={setSelectedId} />
-      </div>
-      <p className="mt-3 text-xs leading-5 text-muted-foreground">
-        100 fixed problems, same order every time. Tap any square to inspect the calculation.
-      </p>
-
-      {selected && (
-        <div className="mt-4 rounded-2xl border border-border bg-secondary/55 p-4" aria-live="polite">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-mono text-sm font-medium">{selected.id}</p>
-            <span className="text-sm font-bold">{STATUS_LABELS[selected.status]}</span>
-          </div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <div className="min-w-0 rounded-xl border border-border bg-background p-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Problem</p>
-              <p className="mt-1.5 break-words font-mono text-lg font-medium">{formatProblem(selected.problem)}</p>
-            </div>
-            <div className="min-w-0 rounded-xl border border-border bg-background p-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Rule gives</p>
-              <p className="mt-1.5 break-words font-mono text-lg font-medium">
-                {formatAnswer(selected.problem, selected.actual)}
-              </p>
-            </div>
-            <div className="min-w-0 rounded-xl border border-border bg-background p-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Correct answer</p>
-              <p className="mt-1.5 break-words font-mono text-lg font-medium">
-                {formatAnswer(selected.problem, selected.expected)}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-success">{title}</p>
-      <div className="mt-4">{children}</div>
-    </div>
+    </span>
   );
 }
 
@@ -266,12 +200,7 @@ function PrimaryButton({
   disabled?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-5 py-3 text-sm font-bold text-background transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40"
-    >
+    <button type="button" onClick={onClick} disabled={disabled} className={BTN_PRIMARY}>
       {children}
     </button>
   );
@@ -279,13 +208,226 @@ function PrimaryButton({
 
 function GhostButton({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-3 text-sm font-bold text-foreground transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
+    <button type="button" onClick={onClick} className={BTN_SECONDARY}>
       {children}
     </button>
+  );
+}
+
+/** Small pill used for step / status context. */
+function Pill({
+  family = "works",
+  children,
+}: {
+  family?: "works" | "na" | "gold";
+  children: React.ReactNode;
+}) {
+  const styles = {
+    works: "bg-rule-works-tint text-on-rule-works-tint border-rule-works",
+    na: "bg-rule-na-tint text-on-rule-na-tint border-rule-na",
+    gold: "bg-highlight-gold-tint text-on-highlight-gold-tint border-highlight-gold",
+  }[family];
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 ${styles}`}>
+      {children}
+    </span>
+  );
+}
+
+function BreakMapGrid({
+  entries,
+  selectedId,
+  onSelect,
+}: {
+  entries: ReturnType<typeof breakMap>;
+  selectedId: string;
+  onSelect: (id: string) => void;
+}) {
+  const cellStyles: Record<RuleStatus, string> = {
+    works: "bg-rule-works text-on-rule-works",
+    fails: "bg-rule-fails text-on-rule-fails",
+    not_applicable: "bg-light-surface-container-highest text-on-rule-na-tint",
+  };
+  return (
+    <div
+      className="grid grid-cols-10 gap-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-sm"
+      role="grid"
+      aria-label="10 by 10 break map of 100 fixed problems"
+    >
+      {entries.map((entry) => {
+        const selected = selectedId === entry.id;
+        return (
+          <button
+            key={entry.id}
+            type="button"
+            aria-pressed={selected}
+            aria-label={`${entry.id}: ${formatProblem(entry.problem)} — ${STATUS_LABELS[entry.status]}`}
+            onClick={() => onSelect(entry.id)}
+            className={`flex h-8 items-center justify-center rounded-sm font-label text-label-sm transition-transform duration-state-change hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-light-secondary ${cellStyles[entry.status]} ${
+              selected ? "ring-2 ring-light-primary ring-offset-1" : ""
+            }`}
+          >
+            <StatusIcon status={entry.status} className="h-3.5 w-3.5" />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function useBreakMap(ruleId: RuleId) {
+  const [entries] = useState(() => breakMap(ruleId));
+  const [selectedId, setSelectedId] = useState(entries[0]?.id ?? "");
+
+  const counts = {
+    works: entries.filter((entry) => entry.status === "works").length,
+    fails: entries.filter((entry) => entry.status === "fails").length,
+    not_applicable: entries.filter((entry) => entry.status === "not_applicable").length,
+  };
+  const selected = entries.find((entry) => entry.id === selectedId) ?? entries[0];
+
+  return { entries, counts, selected, selectedId, setSelectedId };
+}
+
+function CountCard({ status, count }: { status: RuleStatus; count: number }) {
+  const styles: Record<RuleStatus, string> = {
+    works: "border-rule-works bg-rule-works-tint text-on-rule-works-tint",
+    fails: "border-rule-fails bg-rule-fails-tint text-on-rule-fails-tint",
+    not_applicable: "border-rule-na bg-rule-na-tint text-on-rule-na-tint",
+  };
+  return (
+    <div className={`flex flex-col gap-gutter-xs rounded-md border-2 p-gutter-md ${styles[status]}`}>
+      <span className="font-label text-label-sm uppercase">{STATUS_LABELS[status]}</span>
+      <span className="font-headline text-display-md-mobile tabular-nums">{count}</span>
+    </div>
+  );
+}
+
+function InspectBadge({ status }: { status: RuleStatus }) {
+  const styles: Record<RuleStatus, string> = {
+    works: "border-rule-works bg-rule-works-tint text-on-rule-works-tint",
+    fails: "border-rule-fails bg-rule-fails-tint text-on-rule-fails-tint",
+    not_applicable: "border-rule-na bg-rule-na-tint text-on-rule-na-tint",
+  };
+  const labels: Record<RuleStatus, string> = {
+    works: "Rule works",
+    fails: "Rule fails",
+    not_applicable: "Does not apply",
+  };
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-label text-label-sm ${styles[status]}`}>
+      <StatusIcon status={status} className="h-3.5 w-3.5" />
+      {labels[status]}
+    </span>
+  );
+}
+
+/** The 10×10 map workspace: grid on the left, counts + inspector on the right. */
+function MapWorkspace({ ruleId, next }: { ruleId: RuleId; next?: React.ReactNode }) {
+  const { entries, counts, selected, selectedId, setSelectedId } = useBreakMap(ruleId);
+
+  return (
+    <section className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+      <div className="lg:col-span-7">
+        <article className={`${CARD_PRIMARY} flex flex-col gap-gutter-md p-gutter-lg`}>
+          <header className="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+              <h1 className="font-headline text-headline-md text-light-on-surface">
+                Every problem, marked by real calculation
+              </h1>
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                Tap any square to inspect the problem, your rule&rsquo;s answer, and the true value.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-gutter-md">
+              <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-on-rule-works-tint">
+                <span className="h-3 w-3 rounded-sm bg-rule-works" /> Green agrees
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-on-rule-fails-tint">
+                <span className="h-3 w-3 rounded-sm bg-rule-fails" /> Red disagrees
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-on-rule-na-tint">
+                <span className="h-3 w-3 rounded-sm bg-rule-na" /> Grey not applicable
+              </span>
+            </div>
+          </header>
+
+          <BreakMapGrid entries={entries} selectedId={selectedId} onSelect={setSelectedId} />
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            100 fixed problems, same order every time. Counts come straight from the calculation.
+          </p>
+        </article>
+      </div>
+
+      <aside className="flex flex-col gap-gutter-lg lg:col-span-5">
+        <div className="grid grid-cols-3 items-stretch gap-gutter-sm">
+          <CountCard status="works" count={counts.works} />
+          <CountCard status="fails" count={counts.fails} />
+          <CountCard status="not_applicable" count={counts.not_applicable} />
+        </div>
+
+        {selected && (
+          <article
+            className={`${CARD_SOFT} flex flex-col gap-gutter-md p-gutter-lg`}
+            aria-live="polite"
+          >
+            <div className="flex items-center justify-between gap-gutter-sm">
+              <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
+                Selected problem
+              </span>
+              <InspectBadge status={selected.status} />
+            </div>
+
+            <div className="rounded bg-light-surface-container-low p-gutter-md text-center">
+              <span className="font-mono text-mono-lg-mobile tabular-nums text-light-on-surface">
+                {formatProblem(selected.problem)}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-gutter-sm">
+              <div className="flex flex-col gap-gutter-xs rounded bg-light-surface-container-low p-gutter-sm">
+                <span className="font-label text-label-sm text-light-on-surface-variant">
+                  Rule&rsquo;s answer
+                </span>
+                <span className="font-mono text-mono-md tabular-nums text-light-on-surface">
+                  {formatAnswer(selected.problem, selected.actual)}
+                </span>
+              </div>
+              <div className="flex flex-col gap-gutter-xs rounded bg-light-surface-container-low p-gutter-sm">
+                <span className="font-label text-label-sm text-light-on-surface-variant">
+                  Correct answer
+                </span>
+                <span className="font-mono text-mono-md tabular-nums text-light-on-surface">
+                  {formatAnswer(selected.problem, selected.expected)}
+                </span>
+              </div>
+            </div>
+          </article>
+        )}
+
+        {next}
+      </aside>
+    </section>
+  );
+}
+
+function MiniBreakMap() {
+  const [entries] = useState(() => breakMap("F_CANCEL"));
+  const cls: Record<RuleStatus, string> = {
+    works: "bg-rule-works",
+    fails: "bg-rule-fails",
+    not_applicable: "bg-light-surface-container-highest",
+  };
+  return (
+    <div
+      className="grid grid-cols-10 gap-1"
+      role="img"
+      aria-label="Preview of the 100-problem break map for cancelling a matching digit"
+    >
+      {entries.map((entry) => (
+        <span key={entry.id} className={`h-3 rounded-sm ${cls[entry.status]}`} />
+      ))}
+    </div>
   );
 }
 
@@ -315,6 +457,7 @@ export function LuckyFlow() {
 
   const rule = ruleId ? RULE_BY_ID[ruleId] : null;
   const startProblem = topicId ? START_PROBLEMS[topicId] : null;
+  const topicStyle = topicId ? TOPIC_STYLE[topicId] : TOPIC_STYLE.fractions;
 
   /** Replay the saved 16/64 story. No AI call. */
   function startDemo() {
@@ -374,6 +517,16 @@ export function LuckyFlow() {
     }
   }
 
+  function goBack() {
+    if (step === "solve") setStep("home");
+    else if (step === "match") setStep("solve");
+    else if (step === "confirm") setStep("solve");
+    else if (step === "test") setStep("confirm");
+    else if (step === "map") setStep("test");
+    else if (step === "fix") setStep("map");
+    else if (step === "transfer") setStep(rule?.kind === "sound" ? "test" : "fix");
+  }
+
   function reset() {
     setStep("home");
     setTopicId(null);
@@ -392,38 +545,41 @@ export function LuckyFlow() {
     setTransferChecked(false);
   }
 
+  const isHome = step === "home";
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/80 bg-background">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
+    <div className="flex min-h-screen flex-col bg-light-surface font-body text-light-on-surface">
+      <header className="w-full border-b-2 border-light-outline-variant bg-light-surface-container-lowest">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-gutter-md px-gutter-md py-gutter-md lg:px-gutter-lg">
           <button
             type="button"
             onClick={reset}
             aria-label="Lucky? home"
-            className="inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            className="inline-flex items-center gap-gutter-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-foreground font-mono text-2xl font-medium text-background">
+            <span className="flex h-10 w-10 items-center justify-center rounded bg-light-primary font-headline text-headline-md text-highlight-gold shadow-[0_2px_0_0_rgba(15,30,54,0.25)]">
               ?
             </span>
-            <span className="text-2xl font-extrabold tracking-tight">Lucky?</span>
+            <span className="font-headline text-headline-md text-light-on-surface">Lucky?</span>
           </button>
-          <div className="flex items-center gap-2 text-right text-xs font-semibold text-muted-foreground sm:text-sm">
-            <ShieldCheck className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
-            <span>
-              No sign-up.
-              <br className="sm:hidden" /> No personal data.
-            </span>
-          </div>
+          <Pill family="works">
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            <span className="font-label text-label-sm">No sign-up. No personal data.</span>
+          </Pill>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+      <main
+        className={
+          isHome
+            ? "mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-section px-gutter-md py-gutter-xl lg:px-gutter-lg lg:py-section"
+            : "mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-gutter-lg px-gutter-md py-gutter-lg lg:px-gutter-lg lg:py-gutter-xl"
+        }
+      >
         {demo && (
-          <div className="mb-6 rounded-2xl border border-border bg-secondary/55 px-4 py-3">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-success">
-              Prepared example
-            </p>
-            <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+          <div className="rounded-md border-2 border-highlight-gold bg-highlight-gold-tint px-gutter-md py-gutter-sm text-on-highlight-gold-tint">
+            <p className="font-label text-label-sm uppercase">Prepared example</p>
+            <p className="mt-1 font-body text-body-sm">
               60-second walkthrough of the 16/64 story. A saved explanation is used, so no AI is
               called here.
             </p>
@@ -431,148 +587,266 @@ export function LuckyFlow() {
         )}
 
         {step !== "home" && (
-          <div className="mb-6 flex items-center justify-between gap-3">
-            <GhostButton
-              onClick={() => {
-                if (step === "solve") setStep("home");
-                else if (step === "match") setStep("solve");
-                else if (step === "confirm") setStep("solve");
-                else if (step === "test") setStep("confirm");
-                else if (step === "map") setStep("test");
-                else if (step === "fix") setStep("map");
-                else if (step === "transfer") setStep(rule?.kind === "sound" ? "test" : "fix");
-              }}
-            >
+          <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+            <button type="button" onClick={goBack} className={BTN_SECONDARY}>
               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
-            </GhostButton>
-            {rule && (
-              <span className="font-mono text-xs text-muted-foreground">
-                {rule.id} · {rule.title}
-              </span>
+            </button>
+            {topicId && (
+              <Pill family="works">
+                <Flag className="h-4 w-4" aria-hidden="true" />
+                <span className="font-label text-label-md">
+                  {TOPICS[topicId].title}
+                  {rule ? ` · ${rule.id} · ${rule.title}` : ""}
+                </span>
+              </Pill>
             )}
           </div>
         )}
 
         {step === "home" && (
-          <div className="space-y-14">
-            <section className="max-w-3xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                <FlaskConical className="h-4 w-4 text-success" aria-hidden="true" />
-                A tiny lab for mathematical shortcuts
-              </span>
-              <h1 className="mt-6 text-balance text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-5xl">
-                You got it right. Would your method <span className="text-success">still work?</span>
-              </h1>
-              <p className="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">
-                A correct answer can be luck. Pick a topic, bring your method, and find out where it
-                holds and where it breaks.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <GhostButton onClick={startDemo}>
-                  <Play className="h-4 w-4" aria-hidden="true" /> Watch a 60-second example
-                </GhostButton>
-                <span className="rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Prepared example · no AI
-                </span>
-              </div>
-            </section>
+          <div className="flex flex-col gap-section">
+            <section className="grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-12">
+              <div className="flex flex-col items-start gap-gutter-lg lg:col-span-7">
+                <Pill family="gold">
+                  <FlaskConical className="h-4 w-4" aria-hidden="true" />
+                  <span className="font-label text-label-sm uppercase">
+                    A tiny lab for mathematical shortcuts
+                  </span>
+                </Pill>
 
-            <section aria-label="Choose a topic">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-success">Choose a topic</p>
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                Three topics. One question.
-              </h2>
-              <div className="mt-6 grid gap-4 md:grid-cols-3">
-                {TOPIC_LIST.map((topic) => (
-                  <button
-                    key={topic.id}
-                    type="button"
-                    onClick={() => {
-                      setTopicId(topic.id);
-                      setStartAnswer("");
-                      setStartReason("");
-                      setRuleId(null);
-                      setStep("solve");
-                    }}
-                    className="flex h-full flex-col rounded-2xl border border-border bg-card p-5 text-left transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary">
-                        <TopicIcon topic={topic.id} />
+                <h1 className="font-headline text-display-lg-mobile text-balance text-light-on-surface lg:text-display-lg">
+                  You got it right. Would your method{" "}
+                  <span className="text-rule-works underline decoration-highlight-gold decoration-4 underline-offset-4">
+                    still work?
+                  </span>
+                </h1>
+
+                <p className="max-w-prose text-pretty font-body text-body-lg text-light-on-surface-variant">
+                  A correct answer can be luck. Pick a topic, bring your method, and see the exact
+                  100-problem map of where it holds and where it breaks.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+                  <PrimaryButton onClick={startDemo}>
+                    <PlayCircle className="h-5 w-5" aria-hidden="true" /> Watch a 60-second example
+                  </PrimaryButton>
+                  <span className="inline-flex items-center rounded-full border-2 border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-label text-label-sm uppercase text-light-on-surface-variant">
+                    Prepared example · No AI
+                  </span>
+                </div>
+              </div>
+
+              <aside className="lg:col-span-5">
+                <article className={`${CARD_PRIMARY} flex flex-col gap-gutter-md p-gutter-lg`}>
+                  <header className="flex items-center justify-between gap-gutter-sm">
+                    <div className="flex items-center gap-gutter-sm">
+                      <span className="flex h-8 w-8 items-center justify-center rounded bg-topic-fractions text-on-topic-fractions">
+                        <Grid3x3 className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <span className="font-mono text-sm text-muted-foreground">{topic.number}</span>
+                      <span className="font-title text-title-md text-light-on-surface">
+                        The &ldquo;cross out digits&rdquo; test
+                      </span>
                     </div>
-                    <span className="mt-5 block text-xl font-extrabold">{topic.title}</span>
-                    <span className="mt-2 block flex-1 text-sm leading-6 text-muted-foreground">
-                      {topic.description}
+                    <span className="rounded-full bg-highlight-gold px-2.5 py-0.5 font-label text-label-sm text-on-highlight-gold">
+                      16/64
                     </span>
-                  </button>
-                ))}
+                  </header>
+
+                  <div className="grid grid-cols-2 gap-gutter-sm">
+                    <div className="flex flex-col gap-gutter-xs rounded border-2 border-rule-works bg-rule-works-tint p-gutter-md">
+                      <div className="flex items-center justify-between">
+                        <span className="font-label text-label-sm text-on-rule-works-tint">Works here</span>
+                        <CheckCircle className="h-4 w-4 text-rule-works" aria-hidden="true" />
+                      </div>
+                      <span className="font-mono text-mono-md tabular-nums text-on-rule-works-tint">
+                        16/64 → 1/4
+                      </span>
+                      <span className="font-body text-body-sm text-on-rule-works-tint">True value: 1/4</span>
+                    </div>
+                    <div className="flex flex-col gap-gutter-xs rounded border-2 border-rule-fails bg-rule-fails-tint p-gutter-md">
+                      <div className="flex items-center justify-between">
+                        <span className="font-label text-label-sm text-on-rule-fails-tint">Breaks here</span>
+                        <X className="h-4 w-4 text-rule-fails" aria-hidden="true" />
+                      </div>
+                      <span className="font-mono text-mono-md tabular-nums text-on-rule-fails-tint">
+                        12/24 → 1/4
+                      </span>
+                      <span className="font-body text-body-sm text-on-rule-fails-tint">True value: 1/2</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+                    <div className="flex items-center justify-between gap-gutter-sm">
+                      <span className="font-label text-label-md text-light-on-surface">
+                        100-problem Break Map
+                      </span>
+                      <div className="flex items-center gap-gutter-sm">
+                        <span className="inline-flex items-center gap-1 font-label text-label-sm text-on-rule-works-tint">
+                          <span className="h-2.5 w-2.5 rounded-sm bg-rule-works" /> Works
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-label text-label-sm text-on-rule-fails-tint">
+                          <span className="h-2.5 w-2.5 rounded-sm bg-rule-fails" /> Fails
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-label text-label-sm text-on-rule-na-tint">
+                          <span className="h-2.5 w-2.5 rounded-sm bg-rule-na" /> N/A
+                        </span>
+                      </div>
+                    </div>
+                    <MiniBreakMap />
+                    <p className="font-body text-body-sm text-light-on-surface-variant">
+                      Most shortcuts only work by accident. Test yours across 100 cases.
+                    </p>
+                  </div>
+                </article>
+              </aside>
+            </section>
+
+            <section aria-label="Choose a topic" className="flex flex-col gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-sm uppercase text-topic-fractions">
+                  Choose a topic
+                </span>
+                <h2 className="font-headline text-headline-lg text-light-on-surface">
+                  Three topics. One question.
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-3">
+                {TOPIC_LIST.map((topic) => {
+                  const style = TOPIC_STYLE[topic.id];
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      onClick={() => {
+                        setTopicId(topic.id);
+                        setStartAnswer("");
+                        setStartReason("");
+                        setRuleId(null);
+                        setStep("solve");
+                      }}
+                      className={`flex h-full flex-col justify-between gap-gutter-lg rounded-md border-2 p-gutter-lg text-left transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 ${style.tint} ${style.border} ${style.shadow}`}
+                    >
+                      <div className="flex flex-col gap-gutter-md">
+                        <div className="flex items-center justify-between gap-gutter-sm">
+                          <span
+                            className={`flex h-11 w-11 items-center justify-center rounded ${style.solid}`}
+                          >
+                            <TopicIcon topic={topic.id} />
+                          </span>
+                          <span
+                            className={`rounded-sm border bg-light-surface-container-lowest px-3 py-1 font-mono text-mono-md tabular-nums ${style.border} ${style.text}`}
+                          >
+                            {topic.number}
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-gutter-xs">
+                          <h3 className="font-headline text-headline-md">{topic.title}</h3>
+                          <p className="text-pretty font-body text-body-md">{topic.description}</p>
+                        </div>
+                      </div>
+                      <div
+                        className={`flex items-center justify-between border-t pt-gutter-sm ${style.border} ${style.text}`}
+                      >
+                        <span className="font-label text-label-md">Test {topic.shortTitle.toLowerCase()}</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </section>
 
-            <section aria-label="How it works and limits">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-success">
-                How it works and limits
-              </p>
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                What this app does, and what it does not
-              </h2>
-              <ul className="mt-6 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <section aria-label="How it works and limits" className="flex flex-col gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-sm uppercase text-rule-works">
+                  How it works and limits
+                </span>
+                <h2 className="font-headline text-headline-lg text-light-on-surface">
+                  What this app does, and what it does not
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 items-stretch gap-gutter-md md:grid-cols-6">
                 {[
                   {
+                    icon: <Brain className="h-5 w-5" aria-hidden="true" />,
+                    iconStyle: "bg-topic-fractions-tint text-on-topic-fractions-tint",
+                    span: "md:col-span-2",
                     title: "AI matches words to a fixed list",
                     body: "Your explanation is sorted into one of the listed methods. The AI never does the arithmetic.",
                   },
                   {
+                    icon: <Calculator className="h-5 w-5" aria-hidden="true" />,
+                    iconStyle: "bg-rule-works-tint text-on-rule-works-tint",
+                    span: "md:col-span-2",
                     title: "Code checks the math",
                     body: "Ordinary code applies the method to 100 fixed problems and compares with the correct answer.",
                   },
                   {
+                    icon: <Shapes className="h-5 w-5" aria-hidden="true" />,
+                    iconStyle: "bg-topic-decimals-tint text-on-topic-decimals-tint",
+                    span: "md:col-span-2",
                     title: "Three topics",
                     body: "Fractions, negative numbers, and decimals. Nothing else is covered.",
                   },
                   {
+                    icon: <HelpCircle className="h-5 w-5" aria-hidden="true" />,
+                    iconStyle: "bg-topic-negatives-tint text-on-topic-negatives-tint",
+                    span: "md:col-span-3",
                     title: "The AI may mismatch",
                     body: "If it cannot tell which method you used, it asks you to explain again instead of guessing.",
                   },
                   {
+                    icon: <LineChart className="h-5 w-5" aria-hidden="true" />,
+                    iconStyle: "bg-rule-na-tint text-on-rule-na-tint",
+                    span: "md:col-span-3",
                     title: "No evidence yet of long-term learning",
                     body: "The app shows where a method breaks. It has not been tested on whether it improves learning over time.",
                   },
-                ].map((item, index) => (
-                  <li
+                ].map((item) => (
+                  <article
                     key={item.title}
-                    className="flex h-full flex-col rounded-2xl border border-border bg-card p-5"
+                    className={`${CARD_SOFT} flex h-full flex-col gap-gutter-sm p-gutter-lg ${item.span}`}
                   >
-                    <span className="font-mono text-xs font-bold text-success">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <p className="mt-3 text-sm font-bold leading-6">{item.title}</p>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.body}</p>
-                  </li>
+                    <div className="flex items-center gap-gutter-sm">
+                      <span
+                        className={`flex h-9 w-9 items-center justify-center rounded ${item.iconStyle}`}
+                      >
+                        {item.icon}
+                      </span>
+                      <h3 className="font-title text-title-md text-light-on-surface">{item.title}</h3>
+                    </div>
+                    <p className="font-body text-body-md text-light-on-surface-variant">{item.body}</p>
+                  </article>
                 ))}
-              </ul>
+              </div>
             </section>
           </div>
         )}
 
         {step === "match" && topicId && (
-          <SectionCard title={`Reading your method · ${TOPICS[topicId].title}`}>
+          <article className={`${CARD_PRIMARY} flex flex-col gap-gutter-lg p-gutter-xl`}>
+            <span className={`font-label text-label-sm uppercase ${topicStyle.text}`}>
+              Reading your method · {TOPICS[topicId].title}
+            </span>
+
             {matchState === "loading" && (
-              <div className="flex items-center gap-3 text-base text-muted-foreground" aria-live="polite">
-                <Loader2 className="h-5 w-5 animate-spin text-success" aria-hidden="true" />
+              <div className="flex items-center gap-3 font-body text-body-lg text-light-on-surface-variant" aria-live="polite">
+                <Loader2 className="h-5 w-5 animate-spin text-rule-works" aria-hidden="true" />
                 Reading the method you described…
               </div>
             )}
 
             {matchState === "unclear" && (
-              <div aria-live="polite">
-                <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <div className="flex flex-col gap-gutter-md" aria-live="polite">
+                <h2 className="font-headline text-headline-lg text-light-on-surface">
                   We could not match that to a method
                 </h2>
-                <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">{matchFollowUp}</p>
-                <div className="mt-6">
+                <p className="max-w-prose font-body text-body-md text-light-on-surface-variant">
+                  {matchFollowUp}
+                </p>
+                <div>
                   <PrimaryButton onClick={() => setStep("solve")}>
                     <RotateCcw className="h-4 w-4" aria-hidden="true" /> Explain again
                   </PrimaryButton>
@@ -581,22 +855,26 @@ export function LuckyFlow() {
             )}
 
             {matchState === "error" && (
-              <div aria-live="polite">
-                <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <div className="flex flex-col gap-gutter-md" aria-live="polite">
+                <h2 className="font-headline text-headline-lg text-light-on-surface">
                   The method reader is unavailable
                 </h2>
-                <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
+                <p className="max-w-prose font-body text-body-md text-light-on-surface-variant">
                   Something went wrong while reading your method. Retry, or pick the method you used
                   yourself.
                 </p>
-                {matchError && <p className="mt-2 text-xs text-muted-foreground">{matchError}</p>}
-                <div className="mt-5">
+                {matchError && (
+                  <p className="font-mono text-mono-sm text-light-on-surface-variant">{matchError}</p>
+                )}
+                <div>
                   <PrimaryButton onClick={identifyRule}>
                     <RotateCcw className="h-4 w-4" aria-hidden="true" /> Retry
                   </PrimaryButton>
                 </div>
-                <p className="mt-7 text-sm font-bold">Or choose the method you used:</p>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <p className="font-label text-label-md text-light-on-surface">
+                  Or choose the method you used:
+                </p>
+                <div className="grid gap-gutter-sm sm:grid-cols-2">
                   {RULES[topicId].map((item) => (
                     <button
                       key={item.id}
@@ -605,10 +883,10 @@ export function LuckyFlow() {
                         setRuleId(item.id);
                         setStep("confirm");
                       }}
-                      className="rounded-2xl border border-border bg-background px-4 py-4 text-left transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className="flex h-full flex-col items-start justify-start gap-gutter-xs rounded border-2 border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-md text-left font-label text-label-md text-light-on-surface shadow-[0_2px_0_0_rgba(15,30,54,0.08)] transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary"
                     >
-                      <span className="block text-sm font-bold leading-5">{item.title}</span>
-                      <span className="mt-1.5 block text-sm leading-6 text-muted-foreground">
+                      <span className="font-label text-label-md">{item.title}</span>
+                      <span className="font-body text-body-sm font-normal text-light-on-surface-variant">
                         {item.statement}
                       </span>
                     </button>
@@ -616,316 +894,605 @@ export function LuckyFlow() {
                 </div>
               </div>
             )}
-          </SectionCard>
+          </article>
         )}
 
         {step === "solve" && startProblem && (
-          <SectionCard title="Solve the problem">
-            <div className="rounded-2xl border border-border bg-background px-4 py-5">
-              <ProblemVisual problem={startProblem} />
+          <section className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+            <div className="flex flex-col gap-gutter-lg lg:col-span-5">
+              <article
+                className={`flex flex-col items-center gap-gutter-md rounded-lg border-2 p-gutter-xl text-center ${topicStyle.tint} ${topicStyle.border} ${topicStyle.shadow}`}
+              >
+                <span
+                  className={`rounded-full px-3 py-1 font-label text-label-sm uppercase ${topicStyle.solid}`}
+                >
+                  Solve the problem
+                </span>
+                <div className="flex w-full flex-col items-center justify-center gap-gutter-xs rounded-md border-2 border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-xl">
+                  <ProblemVisual problem={startProblem} />
+                </div>
+                <p className="text-pretty font-body text-body-md">
+                  Simplify this problem, then write down the steps you used to get your answer.
+                </p>
+              </article>
+
+              <aside className="flex flex-col gap-gutter-sm rounded-md border-2 border-highlight-gold bg-highlight-gold-tint p-gutter-lg text-on-highlight-gold-tint">
+                <div className="flex items-center gap-gutter-sm">
+                  <Lightbulb className="h-5 w-5" aria-hidden="true" />
+                  <h2 className="font-title text-title-md">What counts as a method?</h2>
+                </div>
+                <p className="text-pretty font-body text-body-sm">
+                  Write what you actually did—even if it feels like a shortcut—in your own words.
+                </p>
+              </aside>
             </div>
-            <div className="mt-5 grid gap-5">
-              <label className="block">
-                <span className="text-sm font-bold">Your answer</span>
-                <input
-                  type="text"
-                  inputMode="text"
-                  value={startAnswer}
-                  onChange={(event) => setStartAnswer(event.target.value)}
-                  placeholder={answerPlaceholder(startProblem)}
-                  className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 font-mono text-base focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-                />
-              </label>
-              <label className="block">
-                <span className="text-sm font-bold">How did you get it?</span>
-                <textarea
-                  value={startReason}
-                  onChange={(event) => setStartReason(event.target.value)}
-                  rows={4}
-                  maxLength={500}
-                  placeholder="Describe the steps in your own words."
-                  className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-                />
-              </label>
-              <p className="-mt-3 text-right text-xs text-muted-foreground">{startReason.length}/500</p>
+
+            <div className="lg:col-span-7">
+              <article className={`${CARD_PRIMARY} flex flex-col gap-gutter-lg p-gutter-xl`}>
+                <header className="flex flex-col gap-gutter-xs">
+                  <h1 className="font-headline text-headline-md text-light-on-surface">
+                    Bring your method
+                  </h1>
+                  <p className="font-body text-body-md text-light-on-surface-variant">
+                    We will match your words to a rule, then test it on 100 problems.
+                  </p>
+                </header>
+
+                <label className="flex w-full flex-col gap-gutter-xs">
+                  <span className="font-label text-label-md text-light-on-surface">Your answer</span>
+                  <input
+                    type="text"
+                    inputMode="text"
+                    value={startAnswer}
+                    onChange={(event) => setStartAnswer(event.target.value)}
+                    placeholder={answerPlaceholder(startProblem)}
+                    className={`${FIELD} font-mono text-mono-md`}
+                  />
+                </label>
+
+                <div className="flex w-full flex-col gap-gutter-xs">
+                  <div className="flex items-center justify-between gap-gutter-sm">
+                    <label
+                      htmlFor="method-input"
+                      className="font-label text-label-md text-light-on-surface"
+                    >
+                      How did you get it?
+                    </label>
+                    <span className="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">
+                      {startReason.length}/500
+                    </span>
+                  </div>
+                  <textarea
+                    id="method-input"
+                    value={startReason}
+                    onChange={(event) => setStartReason(event.target.value)}
+                    rows={5}
+                    maxLength={500}
+                    placeholder="Describe the steps in your own words."
+                    className={`${FIELD} resize-y font-body text-body-md`}
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+                  <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
+                    How results are marked
+                  </span>
+                  <div className="flex flex-wrap items-center gap-gutter-md">
+                    <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-on-rule-works-tint">
+                      <CheckCircle className="h-4 w-4 text-rule-works" aria-hidden="true" /> Rule works
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-on-rule-fails-tint">
+                      <X className="h-4 w-4 text-rule-fails" aria-hidden="true" /> Rule fails
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-on-rule-na-tint">
+                      <Minus className="h-4 w-4 text-rule-na" aria-hidden="true" /> Does not apply
+                    </span>
+                  </div>
+                </div>
+
+                <footer className="flex flex-wrap items-center justify-between gap-gutter-md border-t-2 border-light-surface-container pt-gutter-md">
+                  <span className="font-body text-body-sm text-light-on-surface-variant">
+                    No score. Just evidence.
+                  </span>
+                  <PrimaryButton
+                    onClick={identifyRule}
+                    disabled={!startAnswer.trim() || !startReason.trim()}
+                  >
+                    Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </PrimaryButton>
+                </footer>
+              </article>
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <PrimaryButton onClick={identifyRule} disabled={!startAnswer.trim() || !startReason.trim()}>
-                Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </PrimaryButton>
-              <span className="text-sm font-semibold text-muted-foreground">No score. Just evidence.</span>
-            </div>
-          </SectionCard>
+          </section>
         )}
 
         {step === "confirm" && rule && startProblem && (
-          <SectionCard title="Confirm your method">
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Is this your method?</h2>
-            <div className="mt-5 rounded-2xl border border-border bg-secondary/55 p-5">
-              <p className="text-sm font-bold">{rule.title}</p>
-              <p className="mt-2 text-base leading-7 text-muted-foreground">{rule.statement}</p>
-              <div className="mt-4 rounded-xl border border-border bg-background p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">One worked step</p>
-                <p className="mt-2 break-words font-mono text-sm leading-6">{WORKED_STEP[rule.id]}</p>
-              </div>
-              <p className="mt-4 break-words text-sm text-muted-foreground">
-                On {formatProblem(startProblem)}, this rule gives{" "}
-                <span className="font-mono font-bold text-foreground">
-                  {formatAnswer(startProblem, applyRule(rule.id, startProblem))}
-                </span>
-                .
-              </p>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <PrimaryButton onClick={() => setStep("test")}>
-                <Check className="h-4 w-4" aria-hidden="true" /> Yes, that&rsquo;s my method
-              </PrimaryButton>
-              <GhostButton
-                onClick={() => {
-                  setStartReason("");
-                  setStep("solve");
-                }}
+          <section className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+            <aside className="flex flex-col gap-gutter-lg lg:col-span-5">
+              <article
+                className={`flex flex-col gap-gutter-md rounded-lg border-2 p-gutter-lg ${topicStyle.tint} ${topicStyle.border} ${topicStyle.shadow}`}
               >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" /> No, let me explain again
-              </GhostButton>
+                <div className="flex items-center justify-between gap-gutter-sm">
+                  <span
+                    className={`rounded-full px-3 py-1 font-label text-label-sm uppercase ${topicStyle.solid}`}
+                  >
+                    Your starting work
+                  </span>
+                  <span
+                    className={`rounded-sm border bg-light-surface-container-lowest px-3 py-1 font-mono text-mono-md tabular-nums ${topicStyle.border} ${topicStyle.text}`}
+                  >
+                    {formatProblem(startProblem)}
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-gutter-xs rounded-md border-2 border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+                  <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
+                    What you wrote
+                  </span>
+                  <p className="font-body text-body-lg text-light-on-surface">{startReason}</p>
+                </div>
+              </article>
+            </aside>
+
+            <div className="lg:col-span-7">
+              <article className={`${CARD_PRIMARY} flex flex-col gap-gutter-lg p-gutter-xl`}>
+                <header className="flex flex-col gap-gutter-xs">
+                  <span className={`font-label text-label-sm uppercase ${topicStyle.text}`}>
+                    Confirm your method
+                  </span>
+                  <h1 className="font-headline text-headline-lg text-light-on-surface">
+                    Is this your method?
+                  </h1>
+                  <p className="font-body text-body-md text-light-on-surface-variant">
+                    We matched your words to this rule in our list. Check the worked step before we
+                    test it.
+                  </p>
+                </header>
+
+                <div className="flex flex-col gap-gutter-md rounded-md border-2 border-light-outline-variant bg-light-surface-container-low p-gutter-lg">
+                  <div className="flex items-start justify-between gap-gutter-sm">
+                    <div className="flex flex-col gap-gutter-xs">
+                      <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
+                        Rule in plain English
+                      </span>
+                      <h2 className="font-title text-title-lg text-light-on-surface">{rule.title}</h2>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-light-outline-variant bg-light-surface-container px-2.5 py-1 font-mono text-mono-sm text-light-on-surface">
+                      {rule.id}
+                    </span>
+                  </div>
+
+                  <p className="font-body text-body-md text-light-on-surface-variant">
+                    {rule.statement}
+                  </p>
+
+                  <div className="flex flex-col gap-gutter-sm rounded border-2 border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+                    <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
+                      One worked step
+                    </span>
+                    <p className="break-words font-mono text-mono-sm text-light-on-surface">
+                      {WORKED_STEP[rule.id]}
+                    </p>
+                  </div>
+
+                  <p className="break-words font-body text-body-sm text-light-on-surface-variant">
+                    On {formatProblem(startProblem)}, this rule gives{" "}
+                    <span className="font-mono font-bold text-light-on-surface">
+                      {formatAnswer(startProblem, applyRule(rule.id, startProblem))}
+                    </span>
+                    .
+                  </p>
+                </div>
+
+                <footer className="flex flex-wrap items-center justify-between gap-gutter-md border-t-2 border-light-surface-container pt-gutter-md">
+                  <GhostButton
+                    onClick={() => {
+                      setStartReason("");
+                      setStep("solve");
+                    }}
+                  >
+                    <Edit className="h-4 w-4" aria-hidden="true" /> No, let me explain again
+                  </GhostButton>
+                  <PrimaryButton onClick={() => setStep("test")}>
+                    <Check className="h-4 w-4" aria-hidden="true" /> Yes, that&rsquo;s my method
+                  </PrimaryButton>
+                </footer>
+              </article>
             </div>
-          </SectionCard>
+          </section>
         )}
 
         {step === "test" && rule && (
-          <SectionCard title="Test your method">
+          <>
             {rule.kind === "sound" ? (
-              <div>
-                <div className="rounded-2xl border border-success/30 bg-success-soft p-5" aria-live="polite">
-                  <p className="inline-flex items-center gap-2 text-lg font-extrabold text-success">
-                    <Check className="h-5 w-5" aria-hidden="true" /> Your method held on all these tests.
+              <article className={`${CARD_PRIMARY} flex max-w-3xl flex-col gap-gutter-lg p-gutter-xl`}>
+                <div
+                  className="flex flex-col gap-gutter-sm rounded-md border-2 border-rule-works bg-rule-works-tint p-gutter-lg text-on-rule-works-tint"
+                  aria-live="polite"
+                >
+                  <p className="inline-flex items-center gap-2 font-title text-title-lg">
+                    <CheckCircle className="h-5 w-5 text-rule-works" aria-hidden="true" /> Your method
+                    held on all these tests.
                   </p>
-                  <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                  <p className="font-body text-body-sm">
                     A sound rule agrees with the correct answer on every problem. Showing it here is
                     evidence, not a guarantee forever.
                   </p>
                 </div>
-                <div className="mt-6">
+                <div>
                   <PrimaryButton onClick={() => setStep("transfer")}>
                     Continue to Transfer <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </PrimaryButton>
                 </div>
-              </div>
+              </article>
             ) : (
               COUNTEREXAMPLES[rule.id] && (
-                <div>
-                  <p className="text-base leading-7 text-muted-foreground">
-                    Try YOUR method on a fresh problem, then reveal the correct answer.
-                  </p>
-                  <div className="mt-4 rounded-2xl border border-border bg-background px-4 py-5">
-                    <ProblemVisual problem={COUNTEREXAMPLES[rule.id]!} />
-                  </div>
-
-                  <div className="mt-5">
-                    <label className="block">
-                      <span className="text-sm font-bold">Apply your method</span>
-                      <input
-                        type="text"
-                        value={testAnswer}
-                        onChange={(event) => setTestAnswer(event.target.value)}
-                        placeholder={answerPlaceholder(COUNTEREXAMPLES[rule.id]!)}
-                        className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 font-mono text-base focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-                      />
-                    </label>
-                  </div>
-
-                  {!testRevealed ? (
-                    <div className="mt-5">
-                      <PrimaryButton onClick={() => setTestRevealed(true)}>
-                        Reveal the correct answer
-                      </PrimaryButton>
-                    </div>
-                  ) : (
-                    <div className="mt-5" aria-live="polite">
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-failure/30 bg-failure-soft p-4">
-                          <p className="text-xs font-bold uppercase tracking-wider text-failure">
-                            Your method gives
-                          </p>
-                          <p className="mt-2 break-words font-mono text-2xl font-medium text-failure">
-                            {formatAnswer(COUNTEREXAMPLES[rule.id]!, applyRule(rule.id, COUNTEREXAMPLES[rule.id]!))}
-                          </p>
-                        </div>
-                        <div className="rounded-2xl border border-success/30 bg-success-soft p-4">
-                          <p className="text-xs font-bold uppercase tracking-wider text-success">
-                            Correct answer
-                          </p>
-                          <p className="mt-2 break-words font-mono text-2xl font-medium text-success">
-                            {formatAnswer(COUNTEREXAMPLES[rule.id]!, correctAnswer(COUNTEREXAMPLES[rule.id]!))}
-                          </p>
-                        </div>
+                <section className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+                  <aside className="flex flex-col gap-gutter-lg lg:col-span-5">
+                    <article className="flex flex-col gap-gutter-md rounded-lg border-2 border-highlight-gold bg-highlight-gold-tint p-gutter-lg text-on-highlight-gold-tint shadow-[0_5px_0_0_rgba(113,63,18,0.25)]">
+                      <div className="flex items-center justify-between gap-gutter-sm">
+                        <span className="rounded-full border border-highlight-gold bg-light-surface-container-lowest px-3 py-1 font-label text-label-sm uppercase">
+                          Method on trial
+                        </span>
+                        <Pill family="works">
+                          <CheckCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span className="font-label text-label-sm">
+                            {formatProblem(START_PROBLEMS[rule.topic])} worked
+                          </span>
+                        </Pill>
                       </div>
-                      <p className="mt-4 rounded-2xl border border-border bg-background p-4 text-sm leading-6 text-muted-foreground">
-                        The method disagrees with the correct answer here, so this problem is a
-                        counterexample. A method that fails once is not safe to rely on.
+
+                      <div className="flex flex-col gap-gutter-xs rounded-md border-2 border-highlight-gold bg-light-surface-container-lowest p-gutter-md">
+                        <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
+                          Your confirmed rule
+                        </span>
+                        <p className="font-title text-title-md text-light-on-surface">{rule.title}</p>
+                      </div>
+
+                      <p className="text-pretty font-body text-body-md">
+                        Apply <strong>your exact rule</strong> to the new problem on the right—even if
+                        you suspect it might give a strange answer.
                       </p>
-                      <div className="mt-5">
-                        <PrimaryButton onClick={() => setStep("map")}>
-                          See the full break map <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </PrimaryButton>
+                    </article>
+                  </aside>
+
+                  <div className="lg:col-span-7">
+                    <article className={`${CARD_PRIMARY} flex flex-col gap-gutter-lg p-gutter-xl`}>
+                      <div className="flex flex-col items-center gap-gutter-sm rounded-md border-2 border-light-outline-variant bg-light-surface-container-low p-gutter-lg text-center">
+                        <span className="rounded-full bg-light-primary px-3 py-1 font-label text-label-sm uppercase text-light-on-primary">
+                          Test problem
+                        </span>
+                        <div className="w-full rounded border-2 border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-lg">
+                          <ProblemVisual problem={COUNTEREXAMPLES[rule.id]!} />
+                        </div>
+                        <p className="font-body text-body-md text-light-on-surface-variant">
+                          Try YOUR method on a fresh problem, then reveal the correct answer.
+                        </p>
                       </div>
-                    </div>
-                  )}
-                </div>
+
+                      <div className="flex flex-wrap items-end gap-gutter-md">
+                        <label className="flex min-w-[200px] flex-1 flex-col gap-gutter-xs">
+                          <span className="font-label text-label-md text-light-on-surface">
+                            Apply your method
+                          </span>
+                          <input
+                            type="text"
+                            value={testAnswer}
+                            onChange={(event) => setTestAnswer(event.target.value)}
+                            placeholder={answerPlaceholder(COUNTEREXAMPLES[rule.id]!)}
+                            className={`${FIELD} font-mono text-mono-md`}
+                          />
+                        </label>
+
+                        {!testRevealed && (
+                          <button
+                            type="button"
+                            onClick={() => setTestRevealed(true)}
+                            className={BTN_PRIMARY}
+                          >
+                            Reveal the correct answer
+                          </button>
+                        )}
+                      </div>
+
+                      {testRevealed && (
+                        <div className="flex flex-col gap-gutter-md" aria-live="polite">
+                          <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+                            <div className="flex flex-col gap-gutter-xs rounded-md border-2 border-rule-fails bg-rule-fails-tint p-gutter-md">
+                              <div className="flex items-center justify-between">
+                                <span className="font-label text-label-sm uppercase text-on-rule-fails-tint">
+                                  Your method gives
+                                </span>
+                                <X className="h-4 w-4 text-rule-fails" aria-hidden="true" />
+                              </div>
+                              <span className="font-mono text-mono-lg-mobile tabular-nums text-on-rule-fails-tint">
+                                {formatAnswer(
+                                  COUNTEREXAMPLES[rule.id]!,
+                                  applyRule(rule.id, COUNTEREXAMPLES[rule.id]!),
+                                )}
+                              </span>
+                            </div>
+                            <div className="flex flex-col gap-gutter-xs rounded-md border-2 border-rule-works bg-rule-works-tint p-gutter-md">
+                              <div className="flex items-center justify-between">
+                                <span className="font-label text-label-sm uppercase text-on-rule-works-tint">
+                                  Correct answer
+                                </span>
+                                <CheckCircle className="h-4 w-4 text-rule-works" aria-hidden="true" />
+                              </div>
+                              <span className="font-mono text-mono-lg-mobile tabular-nums text-on-rule-works-tint">
+                                {formatAnswer(
+                                  COUNTEREXAMPLES[rule.id]!,
+                                  correctAnswer(COUNTEREXAMPLES[rule.id]!),
+                                )}
+                              </span>
+                            </div>
+                          </div>
+
+                          <p className="rounded-md border-2 border-light-outline-variant bg-light-surface-container-low p-gutter-md font-body text-body-sm text-light-on-surface-variant">
+                            The method disagrees with the correct answer here, so this problem is a
+                            counterexample. A method that fails once is not safe to rely on.
+                          </p>
+
+                          <div>
+                            <PrimaryButton onClick={() => setStep("map")}>
+                              See the full break map <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                            </PrimaryButton>
+                          </div>
+                        </div>
+                      )}
+                    </article>
+                  </div>
+                </section>
               )
             )}
-          </SectionCard>
+          </>
         )}
 
         {step === "map" && rule && (
-          <SectionCard title="Break map">
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Every problem, marked by real calculation
-            </h2>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
-              Green agrees with the correct answer, red disagrees, and grey means the rule cannot be
-              used there. Counts come straight from the calculation.
-            </p>
-            <div className="mt-5">
-              <MapPanel ruleId={rule.id} />
-            </div>
-            <div className="mt-6">
-              <PrimaryButton onClick={() => setStep("fix")}>
-                Rewrite my method <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </PrimaryButton>
-            </div>
-          </SectionCard>
+          <MapWorkspace
+            ruleId={rule.id}
+            next={
+              <article
+                className={`flex flex-col gap-gutter-md rounded-lg border-2 p-gutter-lg ${topicStyle.tint} ${topicStyle.border}`}
+              >
+                <div className="flex flex-col gap-gutter-xs">
+                  <h2 className="font-title text-title-lg">Ready to fix your method?</h2>
+                  <p className="font-body text-body-sm">
+                    Rewrite your explanation to see a new 100-problem map with zero fails.
+                  </p>
+                </div>
+                <PrimaryButton onClick={() => setStep("fix")}>
+                  Rewrite my method <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </PrimaryButton>
+              </article>
+            }
+          />
         )}
 
         {step === "fix" && rule && (
-          <SectionCard title="Fix your method">
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Rewrite the step that broke
-            </h2>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
-              Look at the red squares above. Write a version of your method that would survive them.
-            </p>
-            <label className="mt-5 block">
-              <span className="text-sm font-bold">My corrected method</span>
-              <textarea
-                value={fixedMethod}
-                onChange={(event) => {
-                  setFixedMethod(event.target.value);
-                  setFixedSubmitted(false);
-                }}
-                rows={4}
-                placeholder="Rewrite the rule so it no longer breaks."
-                className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-              />
-            </label>
+          <section className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <article className={`${CARD_PRIMARY} flex flex-col gap-gutter-lg p-gutter-xl`}>
+                <header className="flex flex-col gap-gutter-xs">
+                  <span className={`font-label text-label-sm uppercase ${topicStyle.text}`}>
+                    Rewrite your method
+                  </span>
+                  <h1 className="font-headline text-headline-lg text-light-on-surface">
+                    Rewrite the step that broke
+                  </h1>
+                  <p className="font-body text-body-md text-light-on-surface-variant">
+                    Look at the red squares on the map. Write a version of your method that would
+                    survive them.
+                  </p>
+                </header>
 
-            {!fixedSubmitted ? (
-              <div className="mt-5">
-                <PrimaryButton onClick={() => setFixedSubmitted(true)} disabled={!fixedMethod.trim()}>
-                  See the new map
-                </PrimaryButton>
-              </div>
-            ) : (
-              <div className="mt-6" aria-live="polite">
-                <div className="rounded-2xl border border-border bg-secondary/55 p-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Your corrected method</p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{fixedMethod}</p>
-                </div>
-                <div className="mt-5">
-                  <MapPanel ruleId={rule.id} />
-                </div>
-                <p className="mt-4 rounded-2xl border border-border bg-background p-4 text-sm leading-6 text-muted-foreground">
-                  Rewriting your method does not change the evidence: the map still shows the same
-                  real calculations. Check your new wording against the red squares.
-                </p>
-                <div className="mt-5">
-                  <PrimaryButton onClick={() => setStep("transfer")}>
-                    Go to Transfer <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </PrimaryButton>
-                </div>
-              </div>
-            )}
-          </SectionCard>
+                {!fixedSubmitted ? (
+                  <div className="flex flex-col gap-gutter-lg">
+                    <div className="flex w-full flex-col gap-gutter-xs">
+                      <div className="flex items-center justify-between gap-gutter-sm">
+                        <label
+                          htmlFor="fix-method"
+                          className="font-label text-label-md text-light-on-surface"
+                        >
+                          My corrected method
+                        </label>
+                        <span className="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">
+                          {fixedMethod.length}/500
+                        </span>
+                      </div>
+                      <textarea
+                        id="fix-method"
+                        value={fixedMethod}
+                        onChange={(event) => {
+                          setFixedMethod(event.target.value);
+                          setFixedSubmitted(false);
+                        }}
+                        rows={4}
+                        maxLength={500}
+                        placeholder="Rewrite the rule so it no longer breaks."
+                        className={`${FIELD} resize-y font-body text-body-md`}
+                      />
+                    </div>
+
+                    <div>
+                      <PrimaryButton
+                        onClick={() => setFixedSubmitted(true)}
+                        disabled={!fixedMethod.trim()}
+                      >
+                        See the new map
+                      </PrimaryButton>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-gutter-md" aria-live="polite">
+                    <div className="rounded-md border-2 border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+                      <p className="font-label text-label-sm uppercase text-light-on-surface-variant">
+                        Your corrected method
+                      </p>
+                      <p className="mt-2 whitespace-pre-wrap font-body text-body-md text-light-on-surface">
+                        {fixedMethod}
+                      </p>
+                    </div>
+                    <GhostButton
+                      onClick={() => {
+                        setFixedSubmitted(false);
+                      }}
+                    >
+                      <Edit className="h-4 w-4" aria-hidden="true" /> Rewrite again
+                    </GhostButton>
+                  </div>
+                )}
+              </article>
+            </div>
+
+            <div className="lg:col-span-6">
+              {fixedSubmitted && (
+                <MapWorkspace
+                  ruleId={rule.id}
+                  next={
+                    <article className={`${CARD_SOFT} flex flex-col gap-gutter-md p-gutter-lg`}>
+                      <p className="font-body text-body-sm text-light-on-surface-variant">
+                        Rewriting your method does not change the evidence: the map still shows the
+                        same real calculations. Check your new wording against the red squares. A
+                        new rule that holds on all these tests is still no proof of mastery.
+                      </p>
+                      <PrimaryButton onClick={() => setStep("transfer")}>
+                        Go to Transfer <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </PrimaryButton>
+                    </article>
+                  }
+                />
+              )}
+            </div>
+          </section>
         )}
 
         {step === "transfer" && topicId && (
-          <SectionCard title="Transfer">
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">One new problem</h2>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
-              Use your method again on a problem you have not seen.
-            </p>
-            <div className="mt-4 rounded-2xl border border-border bg-background px-4 py-5">
-              <ProblemVisual problem={TRANSFER_PROBLEMS[topicId]} />
-            </div>
-            <label className="mt-5 block">
-              <span className="text-sm font-bold">Your answer</span>
-              <input
-                type="text"
-                value={transferAnswer}
-                onChange={(event) => {
-                  setTransferAnswer(event.target.value);
-                  setTransferChecked(false);
-                }}
-                placeholder={answerPlaceholder(TRANSFER_PROBLEMS[topicId])}
-                className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 font-mono text-base focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-              />
-            </label>
+          <section className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+            <div className="flex flex-col gap-gutter-lg lg:col-span-5">
+              <article
+                className={`flex flex-col items-center gap-gutter-md rounded-lg border-2 p-gutter-xl text-center ${topicStyle.tint} ${topicStyle.border} ${topicStyle.shadow}`}
+              >
+                <span
+                  className={`rounded-full px-3 py-1 font-label text-label-sm uppercase ${topicStyle.solid}`}
+                >
+                  Transfer problem
+                </span>
+                <div className="w-full rounded-md border-2 border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-xl">
+                  <ProblemVisual problem={TRANSFER_PROBLEMS[topicId]} />
+                </div>
+                <p className="text-pretty font-body text-body-md">
+                  Use your method again on a problem you have not seen.
+                </p>
+              </article>
 
-            {!transferChecked ? (
-              <div className="mt-5">
-                <PrimaryButton onClick={() => setTransferChecked(true)} disabled={!transferAnswer.trim()}>
-                  Check my answer
-                </PrimaryButton>
-              </div>
-            ) : (
-              <div className="mt-5" aria-live="polite">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-border bg-secondary/55 p-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Your answer</p>
-                    <p className="mt-2 break-words font-mono text-2xl font-medium">{transferAnswer.trim()}</p>
-                  </div>
-                  <div className="rounded-2xl border border-success/30 bg-success-soft p-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-success">Correct answer</p>
-                    <p className="mt-2 break-words font-mono text-2xl font-medium text-success">
-                      {formatAnswer(TRANSFER_PROBLEMS[topicId], correctAnswer(TRANSFER_PROBLEMS[topicId]))}
-                    </p>
-                  </div>
+              <aside className={`${CARD_SOFT} flex items-start gap-gutter-sm p-gutter-lg`}>
+                <Info className="h-5 w-5 shrink-0 text-light-on-surface-variant" aria-hidden="true" />
+                <p className="text-pretty font-body text-body-sm text-light-on-surface-variant">
+                  One right answer is a check, not a guarantee. Keep testing your shortcuts on new
+                  problems.
+                </p>
+              </aside>
+            </div>
+
+            <div className="lg:col-span-7">
+              <article className={`${CARD_PRIMARY} flex flex-col gap-gutter-lg p-gutter-xl`}>
+                <header className="flex flex-col gap-gutter-xs">
+                  <h1 className="font-headline text-headline-md text-light-on-surface">One new problem</h1>
+                  <p className="font-body text-body-md text-light-on-surface-variant">
+                    Use your method again on a problem you have not seen.
+                  </p>
+                </header>
+
+                <div className="flex flex-wrap items-end gap-gutter-md">
+                  <label className="flex min-w-[200px] flex-1 flex-col gap-gutter-xs">
+                    <span className="font-label text-label-md text-light-on-surface">Your answer</span>
+                    <input
+                      type="text"
+                      value={transferAnswer}
+                      onChange={(event) => {
+                        setTransferAnswer(event.target.value);
+                        setTransferChecked(false);
+                      }}
+                      placeholder={answerPlaceholder(TRANSFER_PROBLEMS[topicId])}
+                      className={`${FIELD} font-mono text-mono-md`}
+                    />
+                  </label>
+
+                  {!transferChecked && (
+                    <PrimaryButton
+                      onClick={() => setTransferChecked(true)}
+                      disabled={!transferAnswer.trim()}
+                    >
+                      Check my answer
+                    </PrimaryButton>
+                  )}
                 </div>
-                {(() => {
-                  const verdict = gradeAnswer(TRANSFER_PROBLEMS[topicId], transferAnswer);
-                  if (verdict === "correct") {
-                    return (
-                      <p className="mt-4 rounded-2xl border border-success/30 bg-success-soft p-4 text-sm font-semibold leading-6 text-success">
-                        That matches. A right answer on Transfer is not proof of mastery.
-                      </p>
-                    );
-                  }
-                  return (
-                    <p className="mt-4 rounded-2xl border border-border bg-background p-4 text-sm leading-6 text-muted-foreground">
-                      {verdict === "incorrect"
-                        ? "That does not match the correct answer here. Re-read the break map and try again."
-                        : "Compare your answer with the correct answer above."}{" "}
-                      A right answer on Transfer is not proof of mastery.
-                    </p>
-                  );
-                })()}
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <PrimaryButton onClick={reset}>
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" /> Test another rule
-                  </PrimaryButton>
-                </div>
-              </div>
-            )}
-          </SectionCard>
+
+                {transferChecked && (
+                  <div className="flex flex-col gap-gutter-md" aria-live="polite">
+                    <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+                      <div className="flex flex-col gap-gutter-xs rounded-md border-2 border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+                        <span className="font-label text-label-sm uppercase text-light-on-surface-variant">
+                          Your answer
+                        </span>
+                        <span className="font-mono text-mono-lg-mobile tabular-nums text-light-on-surface">
+                          {transferAnswer.trim()}
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-gutter-xs rounded-md border-2 border-rule-works bg-rule-works-tint p-gutter-md">
+                        <span className="font-label text-label-sm uppercase text-on-rule-works-tint">
+                          Correct answer
+                        </span>
+                        <span className="font-mono text-mono-lg-mobile tabular-nums text-on-rule-works-tint">
+                          {formatAnswer(
+                            TRANSFER_PROBLEMS[topicId],
+                            correctAnswer(TRANSFER_PROBLEMS[topicId]),
+                          )}
+                        </span>
+                      </div>
+                    </div>
+
+                    {(() => {
+                      const verdict = gradeAnswer(TRANSFER_PROBLEMS[topicId], transferAnswer);
+                      if (verdict === "correct") {
+                        return (
+                          <p className="rounded-md border-2 border-rule-works bg-rule-works-tint p-gutter-md font-body text-body-md font-semibold text-on-rule-works-tint">
+                            That matches. A right answer on Transfer is not proof of mastery.
+                          </p>
+                        );
+                      }
+                      return (
+                        <p className="rounded-md border-2 border-light-outline-variant bg-light-surface-container-low p-gutter-md font-body text-body-md text-light-on-surface-variant">
+                          {verdict === "incorrect"
+                            ? "That does not match the correct answer here. Re-read the break map and try again."
+                            : "Compare your answer with the correct answer above."}{" "}
+                          A right answer on Transfer is not proof of mastery.
+                        </p>
+                      );
+                    })()}
+
+                    <div>
+                      <PrimaryButton onClick={reset}>
+                        <RotateCcw className="h-4 w-4" aria-hidden="true" /> Test another rule
+                      </PrimaryButton>
+                    </div>
+                  </div>
+                )}
+              </article>
+            </div>
+          </section>
         )}
       </main>
 
-      <footer className="border-t border-border bg-background">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>
-            <span className="font-extrabold text-foreground">Lucky?</span> — a small reasoning lab for ages 13+.
+      <footer className="w-full border-t-2 border-light-outline-variant bg-light-surface-container-low">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-gutter-md px-gutter-md py-gutter-lg lg:px-gutter-lg">
+          <p className="font-body text-body-sm text-light-on-surface">
+            <strong className="font-label">Lucky?</strong> — a small reasoning lab for ages 13+.
           </p>
-          <p>Ordinary code decides the math. AI only reads your words. Nothing saved.</p>
+          <p className="font-body text-body-sm text-light-on-surface-variant">
+            Ordinary code decides the math. AI only reads your words. Nothing saved.
+          </p>
         </div>
       </footer>
     </div>
