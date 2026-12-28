@@ -1,23 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { LuckyApp } from "@/components/lucky-app";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Lucky? — Would your method still work?" },
+      {
+        name: "description",
+        content: "Test fraction, negative-number, and decimal shortcuts on 100 fixed problems. No AI, no sign-up, and no personal data.",
+      },
+      { property: "og:title", content: "Lucky? — Would your method still work?" },
+      {
+        property: "og:description",
+        content: "A tiny reasoning lab for testing mathematical shortcuts on 100 fixed problems.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  return <LuckyApp />;
 }
