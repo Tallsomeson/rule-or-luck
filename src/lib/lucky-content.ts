@@ -1,4 +1,4 @@
-import type { RuleId } from "./lucky-rules";
+import type { Problem, RuleId } from "./lucky-rules";
 
 export type TopicId = "fractions" | "negative" | "decimals";
 export type RuleKind = "sound" | "shortcut";
@@ -49,6 +49,13 @@ export const TOPICS: Record<TopicId, TopicContent> = {
 };
 
 export const TOPIC_LIST = [TOPICS.fractions, TOPICS.negative, TOPICS.decimals] as const;
+
+/** The starting problem shown for each topic in the Solve step. */
+export const START_PROBLEMS: Record<TopicId, Problem> = {
+  fractions: { topic: "fractions", numerator: 16, denominator: 64 },
+  negative: { topic: "negative", a: -3, b: -5 },
+  decimals: { topic: "decimals", left: 625, leftPlaces: 3, right: 5, rightPlaces: 1 },
+};
 
 export const RULES: Record<TopicId, readonly RuleContent[]> = {
   fractions: [

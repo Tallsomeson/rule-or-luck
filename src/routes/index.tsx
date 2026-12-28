@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { LuckyApp } from "@/components/lucky-app";
+import { LuckyFlow } from "@/components/lucky-flow";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -8,7 +8,7 @@ export const Route = createFileRoute("/")({
       { title: "Lucky? — Would your method still work?" },
       {
         name: "description",
-        content: "Test fraction, negative-number, and decimal shortcuts on 100 fixed problems. No AI, no sign-up, and no personal data.",
+        content: "Test fraction, negative-number, and decimal shortcuts on 100 fixed problems. Opens straight away: no sign-up, no login, and no personal data.",
       },
       { property: "og:title", content: "Lucky? — Would your method still work?" },
       {
@@ -23,5 +23,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return <LuckyApp />;
+  return <LuckyFlow />;
 }
