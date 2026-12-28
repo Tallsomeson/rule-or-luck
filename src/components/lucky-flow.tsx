@@ -45,6 +45,7 @@ import {
   type RuleId,
   type RuleStatus,
 } from "@/lib/lucky-rules";
+import { SiteNav } from "@/components/site-nav";
 
 const RULE_BY_ID = Object.fromEntries(
   Object.values(RULES)
@@ -550,7 +551,7 @@ export function LuckyFlow() {
   return (
     <div className="flex min-h-screen flex-col bg-light-surface font-body text-light-on-surface">
       <header className="w-full border-b-2 border-light-outline-variant bg-light-surface-container-lowest">
-        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-gutter-md px-gutter-md py-gutter-md lg:px-gutter-lg">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-gutter-md px-gutter-md py-gutter-md lg:px-gutter-lg">
           <button
             type="button"
             onClick={reset}
@@ -562,10 +563,15 @@ export function LuckyFlow() {
             </span>
             <span className="font-headline text-headline-md text-light-on-surface">Lucky?</span>
           </button>
-          <Pill family="works">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            <span className="font-label text-label-sm">No sign-up. No personal data.</span>
-          </Pill>
+          <div className="flex flex-wrap items-center gap-gutter-md">
+            <SiteNav current="home" />
+            <span className="hidden md:inline-flex">
+              <Pill family="works">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                <span className="font-label text-label-sm">No sign-up. No personal data.</span>
+              </Pill>
+            </span>
+          </div>
         </div>
       </header>
 
@@ -701,7 +707,7 @@ export function LuckyFlow() {
               </aside>
             </section>
 
-            <section aria-label="Choose a topic" className="flex flex-col gap-gutter-lg">
+            <section id="topics" aria-label="Choose a topic" className="flex flex-col gap-gutter-lg">
               <div className="flex flex-col gap-gutter-xs">
                 <span className="font-label text-label-sm uppercase text-topic-fractions">
                   Choose a topic
@@ -757,7 +763,7 @@ export function LuckyFlow() {
               </div>
             </section>
 
-            <section aria-label="How it works and limits" className="flex flex-col gap-gutter-lg">
+            <section id="how-it-works" aria-label="How it works and limits" className="flex flex-col gap-gutter-lg">
               <div className="flex flex-col gap-gutter-xs">
                 <span className="font-label text-label-sm uppercase text-rule-works">
                   How it works and limits
